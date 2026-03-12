@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 420px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .container {
+      padding: 16px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .version {
+      font-size: 10px;
+      opacity: 0.7;
+    }
+
+    .mute-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .mute-btn:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .mute-btn.muted {
+      background: rgba(255, 107, 107, 0.4);
+    }
+
+    .control-group {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .control-label label {
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .value-display {
+      background: rgba(0,0,0,0.2);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      min-width: 50px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.2);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: white;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: white;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .toggle-group {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+
+    .toggle-btn.active {
+      background: white;
+      color: #667eea;
+      border-color: white;
+    }
+
+    .toggle-btn:hover {
+      background: rgba(255,255,255,0.25);
+    }
+
+    .toggle-btn.active:hover {
+      background: white;
+    }
+
+    .quick-presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .preset-btn {
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .preset-btn:hover {
+      background: rgba(255,255,255,0.25);
+    }
+
+    .preset-btn.active {
+      background: white;
+      color: #667eea;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: #667eea;
+    }
+
+    .checkbox-group label {
+      font-size: 12px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .spectrum-container {
+      background: rgba(0,0,0,0.2);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+      min-height: 60px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 60px;
+      border-radius: 4px;
+    }
+
+    .meter-display {
+      background: rgba(0,0,0,0.2);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .meter-item {
+      text-align: center;
+    }
+
+    .meter-label {
+      font-size: 10px;
+      opacity: 0.8;
+      margin-bottom: 4px;
+    }
+
+    .meter-value {
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'Courier New', monospace;
+    }
+
+    .status {
+      font-size: 11px;
+      padding: 8px;
+      border-radius: 6px;
+      background: rgba(0,0,0,0.2);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .status.enabled {
+      background: rgba(76, 175, 80, 0.3);
+    }
+
+    .info-section {
+      font-size: 11px;
+      opacity: 0.85;
+      line-height: 1.4;
+      margin-top: 8px;
+      background: rgba(0,0,0,0.15);
+      padding: 8px;
+      border-radius: 6px;
+    }
+
+    .tabs-affected {
+      font-size: 10px;
+      opacity: 0.7;
+      margin-top: 4px;
+    }
+
+    .profile-selector {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: none;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      font-size: 11px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .profile-selector option {
+      background: #667eea;
+      color: white;
+    }
+
+    .profile-selector:hover {
+      background: rgba(255,255,255,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <h1>600% Volumizer Pro</h1>
+        <div class="version">v2.1 Professional</div>
+      </div>
+      <button class="mute-btn" id="muteBtn" title="Ctrl+Shift+U">Mute</button>
+    </div>
+
+    <!-- Volume Control -->
+    <div class="control-group">
+      <div class="control-label">
+        <label for="volumeSlider">Volume Boost</label>
+        <span class="value-display">
+          <span id="volumeDisplay">100%</span>
+          <span id="dbDisplay" style="font-size: 10px; opacity: 0.8;"> (0 dB)</span>
+        </span>
+      </div>
+      <input type="range" id="volumeSlider" min="0" max="600" value="100">
+    </div>
+
+    <!-- Mode Selection -->
+    <div class="control-group">
+      <div class="group-title">Control Mode</div>
+      <div class="toggle-group">
+        <button class="toggle-btn active" id="tabModeBtn">This Tab</button>
+        <button class="toggle-btn" id="globalModeBtn">All Tabs</button>
+      </div>
+    </div>
+
+    <!-- Quick Presets -->
+    <div class="control-group">
+      <div class="group-title">Quick Presets</div>
+      <div class="quick-presets">
+        <button class="preset-btn" data-value="100">Normal</button>
+        <button class="preset-btn" data-value="150">Louder</button>
+        <button class="preset-btn" data-value="200">Very Loud</button>
+        <button class="preset-btn" data-value="300">Max</button>
+        <button class="preset-btn" data-value="400">LOUD!</button>
+        <button class="preset-btn" data-value="600">EXTREME!</button>
+      </div>
+    </div>
+
+    <!-- Audio Profiles -->
+    <div class="control-group">
+      <div class="group-title">Audio Profiles</div>
+      <select id="profileSelector" class="profile-selector">
+        <option value="custom">Custom Configuration</option>
+        <option value="voice">Voice Enhancement</option>
+        <option value="bass">Bass Boost</option>
+        <option value="music">Music Mode</option>
+        <option value="podcast">Podcast Mode</option>
+      </select>
+    </div>
+
+    <!-- Compressor & Limiter -->
+    <div class="control-group">
+      <div class="checkbox-group">
+        <input type="checkbox" id="compressorToggle" checked>
+        <label for="compressorToggle">Soft Compressor (prevents distortion)</label>
+      </div>
+      <div class="control-label" id="compressorControls">
+        <label for="compressorThreshold">Threshold</label>
+        <span class="value-display" id="thresholdDisplay">-24 dB</span>
+      </div>
+      <input type="range" id="compressorThreshold" min="-50" max="0" value="-24">
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="limiterToggle" checked>
+        <label for="limiterToggle">Hard Limiter (brick wall ceiling)</label>
+      </div>
+      <div style="font-size: 10px; opacity: 0.8; margin-left: 24px;">Absolute protection against clipping</div>
+    </div>
+
+    <!-- Noise Gate -->
+    <div class="control-group">
+      <div class="checkbox-group">
+        <input type="checkbox" id="noiseGateToggle">
+        <label for="noiseGateToggle">Noise Gate (removes background hum)</label>
+      </div>
+      <div id="noiseGatePanel" style="display: none;">
+        <div class="control-label">
+          <label for="noiseGateThreshold">Threshold</label>
+          <span class="value-display" id="gateDisplay">-40 dB</span>
+        </div>
+        <input type="range" id="noiseGateThreshold" min="-60" max="-20" value="-40">
+      </div>
+    </div>
+
+    <!-- 3-Band EQ -->
+    <div class="control-group">
+      <div class="checkbox-group">
+        <input type="checkbox" id="eqToggle">
+        <label for="eqToggle">3-Band Equalizer</label>
+      </div>
+      <div id="eqPanel" style="display: none;">
+        <div class="control-label">
+          <label for="eqBass">Bass (100Hz)</label>
+          <span class="value-display" id="bassValue">0 dB</span>
+        </div>
+        <input type="range" id="eqBass" min="-20" max="20" value="0">
+
+        <div class="control-label">
+          <label for="eqMid">Midrange (1kHz)</label>
+          <span class="value-display" id="midValue">0 dB</span>
+        </div>
+        <input type="range" id="eqMid" min="-20" max="20" value="0">
+
+        <div class="control-label">
+          <label for="eqTreble">Treble (8kHz)</label>
+          <span class="value-display" id="trebleValue">0 dB</span>
+        </div>
+        <input type="range" id="eqTreble" min="-20" max="20" value="0">
+      </div>
+    </div>
+
+    <!-- Advanced Processing -->
+    <div class="control-group">
+      <div class="group-title">Advanced Processing</div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="voiceEnhancementToggle">
+        <label for="voiceEnhancementToggle">Voice Enhancement (speech optimized)</label>
+      </div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="bassBoostToggle">
+        <label for="bassBoostToggle">Bass Boost (psychoacoustic)</label>
+      </div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="saturationToggle">
+        <label for="saturationToggle">Saturation (adds warmth)</label>
+      </div>
+      <div id="saturationPanel" style="display: none;">
+        <div class="control-label">
+          <label for="saturationAmount">Amount</label>
+          <span class="value-display" id="satDisplay">0</span>
+        </div>
+        <input type="range" id="saturationAmount" min="0" max="10" value="0">
+      </div>
+    </div>
+
+    <!-- Auto-Normalize -->
+    <div class="control-group">
+      <div class="checkbox-group">
+        <input type="checkbox" id="autoNormalizeToggle">
+        <label for="autoNormalizeToggle">Auto-Normalize (smart leveling)</label>
+      </div>
+      <div id="normalizePanel" style="display: none;">
+        <div class="control-label">
+          <label for="normalizeThreshold">Threshold</label>
+          <span class="value-display" id="normalizeDisplay">-40 dB</span>
+        </div>
+        <input type="range" id="normalizeThreshold" min="-60" max="-20" value="-40">
+      </div>
+    </div>
+
+    <!-- Metering & Analysis -->
+    <div class="control-group">
+      <div class="checkbox-group">
+        <input type="checkbox" id="loudnessMeterToggle">
+        <label for="loudnessMeterToggle">Loudness Metering (LUFS)</label>
+      </div>
+
+      <div id="meterPanel" style="display: none;">
+        <div class="meter-display">
+          <div class="meter-item">
+            <div class="meter-label">Loudness</div>
+            <div class="meter-value" id="lufsValue">--</div>
+            <div class="meter-label">LUFS</div>
+          </div>
+          <div class="meter-item">
+            <div class="meter-label">Peak Level</div>
+            <div class="meter-value" id="peakValue">--</div>
+            <div class="meter-label">dB</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="spectrogramToggle">
+        <label for="spectrogramToggle">Spectrum Analyzer (real-time)</label>
+      </div>
+      <div id="spectrumPanel" style="display: none;">
+        <div class="spectrum-container">
+          <canvas id="spectrumCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="control-group">
+      <div class="checkbox-group">
+        <input type="checkbox" id="domainMemoryToggle" checked>
+        <label for="domainMemoryToggle">Remember Volume Per Domain</label>
+      </div>
+      <div class="tabs-affected" id="tabsInfo"></div>
+    </div>
+
+    <!-- Status -->
+    <div class="status" id="status">Ready for audio enhancement</div>
+
+    <!-- Info -->
+    <div class="info-section">
+      <strong>Keyboard Shortcuts:</strong> Ctrl+Shift+U (toggle) | Ctrl+Shift+↑↓ (adjust)
+      <div style="margin-top: 6px;">
+        <strong>Professional Audio Chain:</strong> Gain → Compressor → Limiter → Saturation → EQ → Analysis
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
